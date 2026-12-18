@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sama — v24.0 | The Case Study</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0c0e;
+      --surface: #16161a;
+      --surface-2: #1f1f26;
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --accent: #ff5c35;
+      --accent-2: #a3e635;
+      --coke: #e4002b;
+      --border: rgba(255,255,255,0.1);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Progress Bar */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--coke));
+      width: 0%;
+      z-index: 1000;
+      transition: width 0.1s ease-out;
+    }
+
+    /* Floating Top Nav */
+    .top-nav {
+      position: fixed;
+      top: 16px; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(22,22,26,0.75);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      z-index: 999;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 10px var(--accent-2);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    /* Subtle Military-phase Support Background Icons */
+    .bg-hints {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-hints svg {
+      position: absolute;
+      opacity: 0.035;
+      stroke: #fff;
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    /* Zamalek Side-Road Animated Bicycle Track */
+    .bike-track-wrapper {
+      position: fixed;
+      right: 14px;
+      top: 15vh;
+      bottom: 15vh;
+      width: 28px;
+      pointer-events: none;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .bike-road {
+      position: relative;
+      width: 2px;
+      height: 100%;
+      background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.22) 0px, rgba(255,255,255,0.22) 8px, transparent 8px, transparent 16px);
+    }
+    .bike-rider {
+      position: absolute;
+      left: 50%;
+      top: 0%;
+      transform: translate(-50%, -50%) rotate(90deg);
+      width: 28px;
+      height: 28px;
+      background: var(--surface);
+      border: 1px solid var(--accent-2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(163,230,53,0.35);
+      transition: top 0.1s linear;
+    }
+
+    /* Main Container */
+    section {
+      position: relative;
+      z-index: 1;
+      min-height: 92vh;
+      padding: 120px 24px 80px;
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+    .kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 14px;
+      display: inline-block;
+    }
+    .hero h1 {
+      font-size: clamp(3.2rem, 8vw, 6.2rem);
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+    .hero h1 span {
+      color: var(--accent);
+    }
+    .hero p {
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      color: var(--muted);
+      max-width: 640px;
+      margin-bottom: 32px;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+    .pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .pill.accent {
+      background: rgba(255,92,53,0.14);
+      border-color: rgba(255,92,53,0.4);
+      color: #ffb199;
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(42px) scale(0.98);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .reveal-left { opacity: 0; transform: translateX(-48px); transition: all 0.85s cubic-bezier(0.22,1,0.36,1); }
+    .reveal-right { opacity: 0; transform: translateX(48px); transition: all 0.85s cubic-bezier(0.22,1,0.36,1); }
+    .reveal-left.visible, .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+    /* Each chapter gets its own entrance rhythm; Zamalek road/bike styles remain untouched. */
+    @keyframes chapterSnap { 0% { opacity:0; transform:scale(.86) rotate(-2deg); } 70% { opacity:1; transform:scale(1.025) rotate(.4deg); } 100% { opacity:1; transform:scale(1) rotate(0); } }
+    @keyframes chapterRise { 0% { opacity:0; transform:translateY(55px); filter:blur(7px); } 100% { opacity:1; transform:translateY(0); filter:blur(0); } }
+    @keyframes chapterSlide { 0% { opacity:0; transform:translateX(-70px) skewX(-5deg); } 100% { opacity:1; transform:translateX(0) skewX(0); } }
+    @keyframes chapterFlip { 0% { opacity:0; transform:perspective(700px) rotateY(18deg) translateY(20px); } 100% { opacity:1; transform:perspective(700px) rotateY(0) translateY(0); } }
+    @keyframes chapterBounce { 0% { opacity:0; transform:translateY(35px) scale(.94); } 65% { opacity:1; transform:translateY(-9px) scale(1.015); } 100% { opacity:1; transform:translateY(0) scale(1); } }
+    @keyframes chapterDrift { 0% { opacity:0; transform:translateX(45px) rotate(2deg); } 100% { opacity:1; transform:translateX(0) rotate(0); } }
+    @keyframes chapterZoom { 0% { opacity:0; transform:scale(.78); filter:blur(5px); } 100% { opacity:1; transform:scale(1); filter:blur(0); } }
+    section[data-chapter="01 / 09"] .reveal.visible, section[data-chapter="01 / 09"] .reveal-left.visible, section[data-chapter="01 / 09"] .reveal-right.visible { animation:chapterSnap .9s cubic-bezier(.2,.9,.25,1) both; }
+    section[data-chapter="02 / 09"] .reveal.visible, section[data-chapter="02 / 09"] .reveal-left.visible, section[data-chapter="02 / 09"] .reveal-right.visible { animation:chapterRise .85s ease-out both; }
+    section[data-chapter="03 / 09"] .reveal.visible, section[data-chapter="03 / 09"] .reveal-left.visible, section[data-chapter="03 / 09"] .reveal-right.visible { animation:chapterSlide .8s cubic-bezier(.16,1,.3,1) both; }
+    section[data-chapter="04 / 09"] .reveal.visible, section[data-chapter="04 / 09"] .reveal-left.visible, section[data-chapter="04 / 09"] .reveal-right.visible { animation:chapterFlip .95s ease-out both; }
+    section[data-chapter="05 / 09"] .reveal.visible, section[data-chapter="05 / 09"] .reveal-left.visible, section[data-chapter="05 / 09"] .reveal-right.visible { animation:chapterBounce .9s cubic-bezier(.2,.8,.2,1) both; }
+    section[data-chapter="06 / 09"] .reveal.visible, section[data-chapter="06 / 09"] .reveal-left.visible, section[data-chapter="06 / 09"] .reveal-right.visible { animation:chapterDrift .85s ease-out both; }
+    section[data-chapter="07 / 09"] .reveal.visible, section[data-chapter="07 / 09"] .reveal-left.visible, section[data-chapter="07 / 09"] .reveal-right.visible { animation:chapterZoom .8s cubic-bezier(.2,.9,.3,1) both; }
+    section[data-chapter="09 / 09"] .reveal.visible, section[data-chapter="09 / 09"] .reveal-left.visible, section[data-chapter="09 / 09"] .reveal-right.visible { animation:chapterSnap .9s cubic-bezier(.2,.9,.25,1) both; }
+    @media (prefers-reduced-motion: reduce) {
+      section[data-chapter] .reveal.visible, section[data-chapter] .reveal-left.visible, section[data-chapter] .reveal-right.visible { animation:none !important; opacity:1; filter:none; transform:none; }
+    }
+
+    /* Cards & Grids */
+    .split {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .split.reverse { grid-template-columns: 0.95fr 1.05fr; }
+    .split.reverse .media-card { order: -1; }
+
+    .text-card h2 {
+      font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+      margin-bottom: 16px;
+    }
+    .text-card p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .media-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), border-color 0.35s;
+    }
+    .media-card:hover {
+      transform: translateY(-6px) rotate(-0.5deg);
+      border-color: rgba(255,255,255,0.28);
+    }
+    .media-card img, .media-card video {
+      width: 100%;
+      height: 380px;
+      object-fit: cover;
+      border-radius: calc(var(--radius) - 8px);
+      display: block;
+      background: #1d1d22;
+    }
+    .media-caption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 12px 6px 2px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Bento Specs */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      transition: transform 0.3s ease;
+    }
+    .bento-card:hover { transform: translateY(-4px); }
+    .bento-num {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--accent-2);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .bento-label { color: var(--muted); font-size: 14px; }
+
+    /* Laptop call: ring, pick up, answer. Entire sequence is CSS/SVG (no video needed). */
+    .laptop-stage {
+      background: radial-gradient(ellipse at 50% 100%, rgba(163,230,53,.10), transparent 58%), var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px 30px;
+      text-align: center;
+      margin-top: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .laptop-stage::before, .laptop-stage::after {
+      content: ""; position: absolute; width: 180px; height: 180px; border: 1px solid rgba(163,230,53,.12);
+      border-radius: 50%; left: 50%; top: 42%; transform: translate(-50%,-50%); pointer-events: none;
+    }
+    .laptop-stage::after { width: 260px; height: 260px; border-color: rgba(255,92,53,.10); }
+    .laptop-actor { display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; z-index: 1; }
+    .laptop-svg { width: min(100%, 390px); height: auto; overflow: visible; }
+    .call-wave { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent-2); letter-spacing: .08em; }
+    .call-status { min-height: 22px; color: var(--muted); font-size: 13px; }
+    .laptop-base { transform-box: fill-box; transform-origin: 50% 50%; animation: laptopPickup 6.8s ease-in-out infinite; }
+    .laptop-ring { transform-box: fill-box; transform-origin: 50% 50%; animation: laptopRing 6.8s ease-in-out infinite; }
+    .person-arm { transform-box: view-box; transform-origin: 168px 111px; animation: personPickup 6.8s ease-in-out infinite; }
+    .person-head { transform-box: view-box; transform-origin: 137px 61px; animation: personAnswer 6.8s ease-in-out infinite; }
+    .hello-bubble { opacity: 0; animation: helloPop 6.8s ease-in-out infinite; }
+    .call-rings { opacity: 0; animation: ringWaves 6.8s ease-in-out infinite; }
+    @keyframes laptopRing {
+      0%, 7%, 17%, 100% { transform: translate(0,0) rotate(0); }
+      2%, 6%, 10%, 14% { transform: translate(-3px,0) rotate(-2deg); }
+      4%, 8%, 12%, 16% { transform: translate(3px,0) rotate(2deg); }
+      20%, 100% { transform: translate(0,0) rotate(0); }
+    }
+    @keyframes ringWaves { 0%, 2%, 18%, 100% { opacity: 0; } 5%, 13% { opacity: 1; } }
+    @keyframes laptopPickup {
+      0%, 19% { transform: translate(0,0) rotate(0); }
+      30%, 38% { transform: translate(-20px,-44px) rotate(-16deg); }
+      48%, 72% { transform: translate(-20px,-44px) rotate(-16deg); }
+      82%, 100% { transform: translate(0,0) rotate(0); }
+    }
+    @keyframes personPickup {
+      0%, 22%, 82%, 100% { transform: rotate(0); }
+      36%, 72% { transform: rotate(-54deg); }
+    }
+    @keyframes personAnswer {
+      0%, 25%, 82%, 100% { transform: rotate(0); }
+      38%, 72% { transform: rotate(-7deg); }
+    }
+    @keyframes helloPop {
+      0%, 47%, 73%, 100% { opacity: 0; transform: translateY(8px) scale(.85); }
+      53%, 68% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .laptop-base, .laptop-ring, .person-arm, .person-head, .hello-bubble, .call-rings { animation: none !important; }
+      .laptop-base { transform: translate(-20px,-44px) rotate(-16deg); }
+    }
+
+    /* Zamalek Section */
+    .zamalek-band {
+      background: linear-gradient(135deg, rgba(163,230,53,0.08), rgba(22,22,26,0.9));
+      border: 1px solid rgba(163,230,53,0.22);
+      border-radius: 32px;
+      padding: 48px 36px;
+    }
+
+    /* Coca-Cola / Cacola Red Section */
+    .cacola-section {
+      max-width: 100%;
+      width: 100%;
+      background: var(--coke);
+      color: #fff;
+      border-radius: 0;
+      padding: 120px 24px;
+    }
+    .cacola-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .cacola-section .kicker { color: #ffe4e6; }
+    .cacola-section .text-card p { color: rgba(255,255,255,0.88); }
+    .cacola-section .media-card {
+      background: rgba(255,255,255,0.12);
+      border-color: rgba(255,255,255,0.28);
+    }
+    .cacola-section .media-caption { color: rgba(255,255,255,0.85); }
+
+    /* Finale Card */
+    .finale-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: 56px 40px;
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .btn {
+      display: inline-block;
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      padding: 16px 32px;
+      border-radius: 999px;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-top: 24px;
+    }
+    .btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 10px 30px rgba(255,255,255,0.18);
+    }
+    .letter-box {
+      display: none;
+      text-align: left;
+      margin-top: 32px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      font-size: 1.08rem;
+      line-height: 1.8;
+      color: #e4e4e7;
+    }
+    .letter-box p { margin-bottom: 16px; }
+    .letter-box.show { display: block; animation: fadeIn 0.8s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2000;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .split, .split.reverse { grid-template-columns: 1fr; }
+      .split.reverse .media-card { order: 0; }
+      .bento { grid-template-columns: 1fr; }
+      .bike-track-wrapper { display: none; }
+      .finale-card { padding: 36px 24px; }
+      .media-card img, .media-card video { height: 320px; }
+    }
+  
+    /* ===== SAMA 24 — EDITORIAL REDESIGN =====
+       A separate visual system layered over the original story.
+       The Zamalek bicycle/road CSS and scroll logic are intentionally untouched. */
+    :root {
+      --bg: #f1eee7; --surface: #fffdf8; --surface-2: #e7e1d7;
+      --text: #171717; --muted: #69665f; --accent: #ef4b2f;
+      --accent-2: #b7d64a; --coke: #df1834; --border: rgba(23,23,23,.16);
+      --radius: 4px;
+    }
+    body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; }
+    body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.16;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E"); }
+    .progress-bar { background:var(--accent); height:3px; }
+    .top-nav { top:20px; background:rgba(241,238,231,.88); color:var(--text); border:1px solid var(--text);
+      border-radius:0; padding:11px 17px; gap:13px; box-shadow:4px 4px 0 var(--text); }
+    .dot { background:var(--accent); box-shadow:none; }
+    .bg-hints svg { stroke:var(--text); opacity:.055; }
+    section { max-width:1240px; min-height:100vh; padding:140px 5vw 110px; }
+    h1,h2,h3 { font-family:'Bricolage Grotesque',sans-serif; letter-spacing:-.065em; }
+    .kicker { color:var(--accent); font-size:11px; font-weight:600; letter-spacing:.16em; }
+    .hero { min-height:100vh; justify-content:flex-end; padding-bottom:9vh; position:relative; }
+    .hero::before { content:"24"; position:absolute; right:3vw; top:18%; font:800 clamp(13rem,36vw,34rem)/.8 'Bricolage Grotesque';
+      letter-spacing:-.12em; color:rgba(23,23,23,.045); pointer-events:none; }
+    .hero h1 { position:relative; font-size:clamp(5rem,15vw,13.5rem); line-height:.78; letter-spacing:-.095em; margin:25px 0 30px; max-width:1000px; }
+    .hero h1 span { color:var(--accent); display:inline-block; }
+    .hero p { color:var(--text); font-size:clamp(1rem,1.6vw,1.3rem); max-width:570px; }
+    .badge-row { margin-top:4px; }
+    .pill { background:transparent; border:1px solid var(--text); border-radius:0; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+    .pill.accent { background:var(--accent); border-color:var(--accent); color:white; }
+    .bento { grid-template-columns:repeat(3,1fr); max-width:800px; gap:0; margin-top:5vh; border-top:1px solid var(--text); border-bottom:1px solid var(--text); }
+    .bento-card { background:transparent; border:0; border-right:1px solid var(--border); border-radius:0; padding:22px 18px 22px 0; }
+    .bento-card:last-child { border-right:0; }
+    .bento-num { color:var(--accent); font-size:clamp(2.5rem,5vw,4.5rem); }
+    .bento-label { color:var(--muted); font-size:12px; max-width:150px; }
+    .split,.split.reverse { grid-template-columns:1fr 1fr; gap:clamp(28px,6vw,90px); }
+    .text-card { max-width:570px; }
+    .text-card h2 { font-size:clamp(3.2rem,7vw,7rem); line-height:.88; margin:12px 0 25px; }
+    .text-card p { color:var(--muted); font-size:clamp(1rem,1.35vw,1.13rem); line-height:1.8; max-width:490px; }
+    .media-card { background:var(--surface); border:1px solid var(--text); border-radius:0; padding:9px; box-shadow:9px 9px 0 var(--text);
+      transform:rotate(1deg); transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .55s; }
+    .split.reverse .media-card { transform:rotate(-1.2deg); }
+    .media-card:hover { transform:translateY(-8px) rotate(0) !important; box-shadow:14px 14px 0 var(--accent); border-color:var(--text); }
+    .media-card img,.media-card video { height:clamp(300px,42vw,520px); border-radius:0; filter:saturate(.88) contrast(1.04); transition:filter .5s,transform .8s; }
+    .media-card:hover img { filter:saturate(1.12); transform:scale(1.015); }
+    .media-caption { color:var(--muted); font-size:10px; padding:13px 4px 3px; }
+    section[data-chapter] { border-top:1px solid var(--border); }
+    section[data-chapter]::after { content:attr(data-chapter); position:absolute; right:5vw; top:7vh; color:rgba(23,23,23,.13);
+      font:700 12px 'JetBrains Mono'; letter-spacing:.12em; }
+    section[data-chapter="02 / 09"] .text-card { transform:translateY(30px); }
+    section[data-chapter="03 / 09"] .media-card { transform:rotate(-2deg) translateY(10px); }
+    section[data-chapter="04 / 09"] .media-card { clip-path:inset(0 0 0 0); }
+    section[data-chapter="05 / 09"] { background:var(--surface-2); max-width:none; padding-left:max(5vw,calc((100vw - 1240px)/2)); padding-right:max(5vw,calc((100vw - 1240px)/2)); }
+    section[data-chapter="06 / 09"] .laptop-stage { border:1px solid var(--text); border-radius:0; background:var(--text); color:white; }
+    section[data-chapter="06 / 09"] .call-status, section[data-chapter="06 / 09"] .laptop-stage p { color:#d4d0c8 !important; }
+    section[data-chapter="06 / 09"] .call-wave { color:var(--accent-2); }
+    .laptop-stage::before,.laptop-stage::after { border-radius:0; transform:translate(-50%,-50%) rotate(45deg); }
+    section[data-chapter="07 / 09"] .media-card { transform:rotate(2deg); }
+    .zamalek-band { background:#dfe8c8; border:1px solid var(--text); border-radius:0; padding:clamp(25px,5vw,65px); box-shadow:10px 10px 0 var(--text); }
+    .zamalek-band .media-card { transform:rotate(-1deg); }
+    .cacola-section { background:var(--coke); color:#fff; max-width:none; padding:150px 5vw; }
+    .cacola-section::after { color:rgba(255,255,255,.25) !important; }
+    .cacola-section .cacola-inner { max-width:1240px; }
+    .cacola-section .text-card h2 { font-size:clamp(4rem,10vw,10rem); }
+    .cacola-section .media-card { background:rgba(255,255,255,.12); border-color:white; box-shadow:10px 10px 0 rgba(20,20,20,.35); }
+    .cacola-section .media-card:hover { box-shadow:14px 14px 0 white; }
+    .finale-card { max-width:900px; padding:clamp(35px,7vw,90px); border:1px solid var(--text); border-radius:0; background:var(--surface); box-shadow:12px 12px 0 var(--text); }
+    .finale-card h2 { font-size:clamp(3rem,7vw,6rem) !important; line-height:.9; letter-spacing:-.07em; }
+    .btn { background:var(--accent); color:white; border-radius:0; border:1px solid var(--text); box-shadow:5px 5px 0 var(--text); }
+    .btn:hover { transform:translate(2px,2px); box-shadow:2px 2px 0 var(--text); }
+    .letter-box { color:var(--text); border-color:var(--border); }
+    footer { color:var(--muted); border-top:1px solid var(--border); letter-spacing:.12em; }
+    /* Distinct chapter motion: mask reveal, horizontal wipe, tilt-in and image curtain. */
+    @keyframes editorialUp { from {opacity:0;transform:translateY(70px) skewY(2deg);clip-path:inset(0 0 100% 0)} to {opacity:1;transform:none;clip-path:inset(0)} }
+    @keyframes editorialSide { from {opacity:0;transform:translateX(-90px) rotate(-3deg)} to {opacity:1;transform:none} }
+    @keyframes editorialTilt { from {opacity:0;transform:perspective(900px) rotateY(22deg) translateY(30px)} to {opacity:1;transform:none} }
+    @keyframes editorialPop { 0% {opacity:0;transform:scale(.82) rotate(3deg)} 75% {opacity:1;transform:scale(1.035) rotate(-1deg)} 100% {opacity:1;transform:none} }
+    @keyframes editorialMask { from {opacity:0;clip-path:inset(0 100% 0 0);transform:scale(1.08)} to {opacity:1;clip-path:inset(0);transform:scale(1)} }
+    section[data-chapter="01 / 09"] .reveal.visible { animation:editorialUp 1s cubic-bezier(.16,1,.3,1) both; }
+    section[data-chapter="02 / 09"] .reveal-left.visible { animation:editorialSide .9s cubic-bezier(.16,1,.3,1) both; }
+    section[data-chapter="03 / 09"] .reveal-right.visible { animation:editorialTilt 1s cubic-bezier(.16,1,.3,1) both; }
+    section[data-chapter="04 / 09"] .media-card.visible { animation:editorialMask 1.1s cubic-bezier(.16,1,.3,1) both; }
+    section[data-chapter="05 / 09"] .reveal.visible { animation:editorialPop .9s cubic-bezier(.2,.8,.2,1) both; }
+    section[data-chapter="06 / 09"] .reveal.visible { animation:editorialSide .95s cubic-bezier(.16,1,.3,1) both; }
+    section[data-chapter="07 / 09"] .reveal.visible { animation:editorialMask .95s cubic-bezier(.16,1,.3,1) both; }
+    section[data-chapter="09 / 09"] .reveal.visible { animation:editorialUp 1.1s cubic-bezier(.16,1,.3,1) both; }
+    @media(max-width:820px) {
+      section { padding:120px 22px 85px; min-height:auto; }
+      .hero { min-height:100vh; padding-bottom:70px; }
+      .hero h1 { font-size:clamp(4.8rem,19vw,8rem); }
+      .hero::before { top:22%; right:2vw; font-size:55vw; }
+      .split,.split.reverse { grid-template-columns:1fr; gap:28px; }
+      .bento { grid-template-columns:1fr; }
+      .bento-card { border-right:0; border-bottom:1px solid var(--border); padding:17px 0; }
+      .bento-card:last-child { border-bottom:0; }
+      .text-card h2 { font-size:clamp(3.2rem,14vw,5rem); }
+      .media-card,.split.reverse .media-card { transform:none; }
+      .media-card img,.media-card video { height:340px; }
+      section[data-chapter]::after { top:45px; right:22px; }
+      section[data-chapter="05 / 09"] { padding-left:22px; padding-right:22px; }
+      .cacola-section { padding:110px 22px; }
+      .cacola-section .text-card h2 { font-size:clamp(4rem,17vw,7rem); }
+      .top-nav { top:12px; font-size:10px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      section[data-chapter] .reveal.visible,section[data-chapter] .reveal-left.visible,section[data-chapter] .reveal-right.visible { animation:none !important; }
+      .media-card,.media-card img { transition:none; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="progress-bar" id="progressBar"></div>
+  <canvas id="confetti"></canvas>
+
+  <!-- Floating Nav -->
+  <nav class="top-nav">
+    <span class="dot"></span>
+    <span>SAMA / V24.0</span>
+    <span id="chapterCounter" style="color:var(--muted);">01 / 09</span>
+  </nav>
+
+  <!-- Subtle Semi-Transparent Military-Phase Support Hints -->
+  <div class="bg-hints" aria-hidden="true">
+    <svg style="top:12%; left:6%; width:90px;" viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+    <svg style="top:38%; right:8%; width:76px;" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    <svg style="top:64%; left:10%; width:84px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+    <svg style="top:84%; right:12%; width:72px;" viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/><circle cx="12" cy="11" r="2"/></svg>
+  </div>
+
+  <!-- Zamalek Side-Road Scroll Bicycle -->
+  <div class="bike-track-wrapper" title="Zamalek Ride">
+    <div class="bike-road">
+      <div class="bike-rider" id="bikeRider">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/>
+          <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 01 / HERO -->
+  <section class="hero" data-chapter="01 / 09">
+    <span class="kicker">UI/UX Case Study &bull; Birthday Release</span>
+    <h1>Happy 24th,<br><span>Sama.</span></h1>
+    <p>A scroll-through archive of our journey from BIS second year to Cacola—plus proof that you are officially the most <strong>عنيد</strong> person in the fucking world.</p>
+    <div class="badge-row">
+      <span class="pill accent">v24.0 Stable Release</span>
+      <span class="pill">UI/UX Designer</span>
+      <span class="pill">BIS &rarr; SCCI &rarr; FIXR &rarr; Cacola</span>
+    </div>
+    <div class="bento reveal">
+      <div class="bento-card">
+        <div class="bento-num">24</div>
+        <div class="bento-label">Years of main-character energy</div>
+      </div>
+      <div class="bento-card">
+        <div class="bento-num">&infin;</div>
+        <div class="bento-label">Times you refused to lose an argument</div>
+      </div>
+      <div class="bento-card">
+        <div class="bento-num">100%</div>
+        <div class="bento-label">Good energy &amp; zero boring days</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 / BIS -->
+  <section data-chapter="02 / 09">
+    <div class="split">
+      <div class="text-card reveal-left">
+        <span class="kicker">Chapter 01 &bull; The Onboarding</span>
+        <h2>BIS Year Two</h2>
+        <p>Everything started back in our second year at BIS. Neither of us knew that a random college friendship would turn into years of laughs, projects, late talks, and showing up for each other through every single phase.</p>
+        <p>Even when life threw a tough military phase my way, you were always there in the background keeping things steady and real.</p>
+      </div>
+      <div class="media-card reveal-right">
+        <img src="assets/Funday.jpeg" alt="BIS Funday in matching hoodies">
+        <div class="media-caption"><span>FIG 01. FUNDAY</span><span>BIS ARCHIVE</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 / SCCI -->
+  <section data-chapter="03 / 09">
+    <div class="split reverse">
+      <div class="text-card reveal-right">
+        <span class="kicker">Chapter 02 &bull; Student Activity</span>
+        <h2>SCCI &amp; Events</h2>
+        <p>Long days, too many events, inside jokes that still make no sense to anyone else, and somehow making student activity feel like the highlight of college.</p>
+        <p>Every event was basically an excuse to laugh way too hard and take chaotic photos.</p>
+      </div>
+      <div class="media-card reveal-left">
+        <img src="assets/SCCI.jpeg" alt="SCCI Event">
+        <div class="media-caption"><span>FIG 02. SCCI</span><span>EVENT DAYS</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 / FIXR -->
+  <section data-chapter="04 / 09">
+    <div class="split">
+      <div class="text-card reveal-left">
+        <span class="kicker">Chapter 03 &bull; Graduation Project</span>
+        <h2>Building FIXR</h2>
+        <p>We literally shipped a graduation project together—and you carried the whole UI/UX design of FIXR on your back until every single screen looked sharp.</p>
+        <p>Still proud of how far that project took us and the chaos behind every discussion day selfie.</p>
+      </div>
+      <div class="media-card reveal-right">
+        <img src="assets/grad and discussion.jpg" alt="Graduation discussion day">
+        <div class="media-caption"><span>FIG 03. FIXR</span><span>DISCUSSION DAY</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 / SOCFO -->
+  <section data-chapter="05 / 09">
+    <div class="split reverse">
+      <div class="text-card reveal-right">
+        <span class="kicker">Chapter 04 &bull; Career Start</span>
+        <h2>SOCFO Days</h2>
+        <p>Where you kicked off your real career as a UI/UX designer. Celebrating your birthday there with the team was such a good memory—seeing you step into the work world and actually own it.</p>
+      </div>
+      <div class="media-card reveal-left">
+        <img src="assets/Graduation and discussion day.jpg" alt="Sama and friend">
+        <div class="media-caption"><span>FIG 04. SOCFO</span><span>LEVEL UP</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 / 34ML + SHROUK + LAPTOP CALL -->
+  <section data-chapter="06 / 09">
+    <div class="split">
+      <div class="text-card reveal-left">
+        <span class="kicker">Chapter 05 &bull; The 34ml Era</span>
+        <h2>34ml &amp; Pure Comedy</h2>
+        <p>Moving on to 34ml—surviving tough management moments with pure patience and still finding a way to laugh about it afterward.</p>
+        <p>Plus the iconic hangout with Shrouk (staying super fit at BeFit while we just laughed non-stop) where you literally held your laptop up to your ear like a phone call.</p>
+      </div>
+      <div class="media-card reveal-right">
+        <img src="assets/recently the funny day with shrouk 2.jpg" alt="Funny day with Shrouk">
+        <div class="media-caption"><span>FIG 05. SHROUK &amp; SAMA</span><span>34ML ERA</span></div>
+      </div>
+    </div>
+
+    <div class="laptop-stage reveal">
+      <div class="laptop-actor">
+        <svg class="laptop-svg" viewBox="0 0 320 220" role="img" aria-label="Animated scene: a person hears a laptop ringing, picks it up, and answers hello">
+          <defs>
+            <linearGradient id="screenGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a3e635" stop-opacity=".32"/><stop offset="1" stop-color="#ff5c35" stop-opacity=".16"/></linearGradient>
+          </defs>
+          <!-- desk -->
+          <path d="M24 184 H296" stroke="#52525b" stroke-width="5" stroke-linecap="round"/>
+          <path d="M48 188 H272" stroke="#27272f" stroke-width="8" stroke-linecap="round"/>
+          <!-- seated Sama -->
+          <path d="M112 181 C108 153 111 123 126 105 C138 91 160 94 173 108 C184 122 187 151 187 181" fill="#ff5c35" opacity=".9"/>
+          <path d="M121 181 L111 205 M176 181 L189 205" stroke="#a1a1aa" stroke-width="12" stroke-linecap="round"/>
+          <g class="person-head">
+            <circle cx="139" cy="62" r="27" fill="#d6a27d"/>
+            <path d="M113 59 C111 31 139 23 157 39 C165 46 166 57 163 64 C155 51 140 48 127 52 L116 68Z" fill="#27272f"/>
+            <circle cx="148" cy="64" r="2.4" fill="#27272f"/>
+            <path d="M150 76 Q156 80 160 75" stroke="#7c3f32" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- arm reaches for the laptop and lifts it -->
+          <g class="person-arm">
+            <path d="M164 112 C183 122 190 137 191 153" stroke="#d6a27d" stroke-width="13" stroke-linecap="round" fill="none"/>
+            <circle cx="191" cy="153" r="7" fill="#d6a27d"/>
+          </g>
+          <!-- laptop body, initially on desk, then lifted to ear -->
+          <g class="laptop-base">
+            <g class="laptop-ring">
+              <rect x="38" y="129" width="83" height="54" rx="6" fill="#27272f" stroke="#a3e635" stroke-width="2.5"/>
+              <rect x="44" y="135" width="71" height="42" rx="3" fill="url(#screenGlow)"/>
+              <path d="M29 185 H130 L122 193 H37Z" fill="#52525b" stroke="#71717a" stroke-width="1.5"/>
+              <path d="M61 155 H98 M61 163 H91" stroke="#a3e635" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+            </g>
+          </g>
+          <g class="call-rings" fill="none" stroke="#ff5c35" stroke-width="3" stroke-linecap="round">
+            <path d="M24 137 Q10 155 24 174"/><path d="M15 128 Q-5 155 15 183"/>
+          </g>
+          <g class="hello-bubble">
+            <path d="M188 26 Q188 15 200 15 H274 Q286 15 286 27 V51 Q286 63 274 63 H229 L216 75 V63 H200 Q188 63 188 51Z" fill="#a3e635"/>
+            <text x="237" y="46" fill="#111115" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" font-weight="800">HELLO?</text>
+          </g>
+        </svg>
+        <div class="call-wave">INCOMING CALL · PLEASE HOLD YOUR LAPTOP</div>
+        <p class="call-status">Ringing… reaching… picked up. “Hello?”</p>
+        <p style="color:var(--muted); font-size:14px;">POV: only Sama would answer a laptop like it’s a phone.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 / MAADI -->
+  <section data-chapter="07 / 09">
+    <div class="split reverse">
+      <div class="text-card reveal-right">
+        <span class="kicker">Chapter 06 &bull; Interview Prep</span>
+        <h2>Maadi Work Session</h2>
+        <p>That day in Maadi working on your task before the interview. Coffee, laptops, and helping you get ready for the next big step—always rooting for you behind the scenes.</p>
+      </div>
+      <div class="media-card reveal-left">
+        <img src="assets/maadi day.jpeg" alt="Maadi prep day">
+        <div class="media-caption"><span>FIG 06. MAADI</span><span>PREP DAY</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 / ZAMALEK -->
+  <section data-chapter="08 / 09">
+    <div class="zamalek-band reveal">
+      <div class="split">
+        <div class="text-card">
+          <span class="kicker">Chapter 07 &bull; Celebrating</span>
+          <h2>Zamalek Rides</h2>
+          <p>One of those easy, bright days celebrating in Zamalek—bicycles rolling past, good weather, and just taking a break to enjoy how far everything has come.</p>
+        </div>
+        <div class="media-card">
+          <img src="assets/last chris 2.jpeg" alt="Zamalek and winter hangout">
+          <div class="media-caption"><span>FIG 07. ZAMALEK</span><span>GOOD DAYS</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 / CACOLA -->
+  <section class="cacola-section" data-chapter="09 / 09">
+    <div class="cacola-inner split">
+      <div class="text-card reveal-left">
+        <span class="kicker">Chapter 08 &bull; The Big Move</span>
+        <h2>Welcome to Cacola.</h2>
+        <p>Coca-Cola—or as we'll always call it, Cacola. Watching you move up to a huge new chapter and earn every bit of it has been genuinely awesome to witness.</p>
+        <p>You keep leveling up and I couldn't be happier for you.</p>
+      </div>
+      <div class="media-card reveal-right">
+        <img src="assets/Last chrestimas.jpeg" alt="Cacola chapter celebration">
+        <div class="media-caption"><span>FIG 08. CACOLA</span><span>NEXT CHAPTER</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINALE -->
+  <section>
+    <div class="finale-card reveal">
+      <span class="kicker">Final Release Note</span>
+      <h2 style="font-size:clamp(2rem,4vw,3rem); margin-bottom:12px;">One last thing before you close this tab.</h2>
+      <p style="color:var(--muted);">No design jokes this time. Just something real.</p>
+      <button class="btn" id="revealBtn">Open the birthday note</button>
+
+      <div class="letter-box" id="letterBox">
+        <p>Happy 24th birthday, Sama.</p>
+        <p>I just wanted to tell you honestly how proud I am of you. Seeing you grow from our BIS days and SCCI events, designing FIXR together, starting out at SOCFO, dealing with everything at 34ml, putting in the work in Maadi, and now landing at Cacola—you earned every single step of it.</p>
+        <p>You're stubborn as hell (still the most عنيد person I know), you have the best sense of humor, and you always show up when it actually matters. Thank you for being there for me through everything, including my military phase.</p>
+        <p>I'm really looking forward to staying friends for as long as we can, celebrating more wins, and laughing at the dumbest things. Have the best year yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    BUILT FOR SAMA &bull; V24.0 &bull; HOSTED WITH ZERO COST
+  </footer>
+
+  <script>
+    // Scroll Progress & Zamalek Bicycle Track
+    const progressBar = document.getElementById('progressBar');
+    const bikeRider = document.getElementById('bikeRider');
+    const chapterCounter = document.getElementById('chapterCounter');
+    const sections = document.querySelectorAll('section[data-chapter]');
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressBar.style.width = pct + '%';
+      if (bikeRider) bikeRider.style.top = pct + '%';
+
+      sections.forEach(sec => {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= window.innerHeight * 0.45 && rect.bottom >= window.innerHeight * 0.25) {
+          chapterCounter.textContent = sec.getAttribute('data-chapter');
+        }
+      });
+    });
+
+    // Scroll Reveal Observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.16 });
+
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
+
+    // Finale Confetti & Letter Reveal
+    const revealBtn = document.getElementById('revealBtn');
+    const letterBox = document.getElementById('letterBox');
+    revealBtn.addEventListener('click', () => {
+      letterBox.classList.add('show');
+      revealBtn.style.display = 'none';
+      launchConfetti();
+    });
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#ff5c35', '#a3e635', '#e4002b', '#f5f5f7', '#fbbf24'];
+      const pieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 200,
+        r: 4 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: -2 + Math.random() * 4,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * 360
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += 5;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 180) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
